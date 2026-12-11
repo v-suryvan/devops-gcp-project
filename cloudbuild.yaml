@@ -1,0 +1,18 @@
+
+steps:
+  # Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'europe-north1-docker.pkg.dev/$PROJECT_ID/devops-docker-repo/flask-app:$COMMIT_SHA'
+      - '.'
+
+  # Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'europe-north1-docker.pkg.dev/$PROJECT_ID/devops-docker-repo/flask-app:$COMMIT_SHA'
+
+images:
+  - 'europe-north1-docker.pkg.dev/$PROJECT_ID/devops-docker-repo/flask-app:$COMMIT_SHA'
