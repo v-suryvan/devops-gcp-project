@@ -116,6 +116,20 @@ An alert policy is configured to detect HTTP 5xx server errors.
 
 Cloud Logging is used to inspect application request and container logs.
 
+## Project Screenshots
+
+### 1. GitHub Actions – Continuous Integration
+![GitHub Actions CI](screenshots/github-actions.png)
+
+### 2. Google Cloud Build – Successful Build
+![Cloud Build](screenshots/cloud-build.png)
+
+### 3. Google Cloud Run – Application Deployment
+![Cloud Run](screenshots/cloud-run.png)
+
+### 4. Google Cloud Monitoring – Dashboard
+![Monitoring Dashboard](screenshots/monitoring-dashboard.png)
+
 ## Project Structure
 
 ```text
