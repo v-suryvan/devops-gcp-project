@@ -16,3 +16,7 @@ steps:
 
 images:
   - 'europe-north1-docker.pkg.dev/$PROJECT_ID/devops-docker-repo/flask-app:$COMMIT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  
