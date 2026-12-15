@@ -1,26 +1,233 @@
-# End-to-End DevOps Project on GCP
+# End-to-End DevOps Project on Google Cloud Platform
+
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Flask](https://img.shields.io/badge/Flask-Framework-black)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-blue)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-GCP-4285F4)
+![Cloud Run](https://img.shields.io/badge/Cloud%20Run-Deployed-34A853)
+
+An end-to-end DevOps project demonstrating application development, automated testing, containerization, continuous integration, continuous deployment, and cloud monitoring using GitHub and Google Cloud Platform.
 
 ## Project Overview
-This project demonstrates a complete DevOps lifecycle
-using GitHub and Google Cloud Platform (GCP).
 
-## Technologies
-- Git and GitHub
-- GitHub Actions
-- Docker
-- Kubernetes
-- Terraform
-- Google Cloud Platform
-- Prometheus
-- Grafana
+This project demonstrates how to build and deploy a Python Flask application using a fully automated CI/CD pipeline.
 
-## Project Goals
-- Automate CI/CD pipeline
-- Containerize the application
-- Deploy application on GCP
-- Implement Infrastructure as Code
-- Configure monitoring and logging
+The application is containerized using Docker, built remotely using Google Cloud Build, stored in Artifact Registry, and deployed to Google Cloud Run.
 
-## Current Phase
-Phase 1 - Git and GitHub
+GitHub Actions automatically runs application tests, while Google Cloud Monitoring provides operational visibility through dashboards, logs, and alerts.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[GitHub Actions]
+    C --> D[Automated Tests]
+    B --> E[Google Cloud Build]
+    E --> F[Docker Image Build]
+    F --> G[Artifact Registry]
+    G --> H[Google Cloud Run]
+    H --> I[Flask Application]
+    I --> J[Cloud Monitoring]
+    J --> K[Dashboards and Alerts]
+```
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming Language | Python 3.11 |
+| Web Framework | Flask |
+| Version Control | Git |
+| Source Code Hosting | GitHub |
+| Continuous Integration | GitHub Actions |
+| Containerization | Docker |
+| Remote Build | Google Cloud Build |
+| Container Registry | Artifact Registry |
+| Cloud Deployment | Google Cloud Run |
+| Monitoring | Google Cloud Monitoring |
+| Logging | Google Cloud Logging |
+
+## Application Features
+
+The Flask application provides three endpoints:
+
+| Endpoint | Description |
+|---|---|
+| `/` | Application homepage |
+| `/health` | Application health check |
+| `/version` | Application version and environment |
+
+### Live Application
+
+**Cloud Run URL:**  
+https://flask-app-691405646718.europe-north1.run.app
+
+Try the endpoints:
+
+- [Homepage](https://flask-app-691405646718.europe-north1.run.app/)
+- [Health Check](https://flask-app-691405646718.europe-north1.run.app/health)
+- [Version](https://flask-app-691405646718.europe-north1.run.app/version)
+
+## CI/CD Pipeline
+
+### 1. Continuous Integration – GitHub Actions
+
+The GitHub Actions workflow:
+
+- Checks out the repository.
+- Sets up Python 3.11.
+- Installs dependencies.
+- Runs automated tests using pytest.
+- Executes on pushes to `main` and pull requests targeting `main`.
+
+### 2. Continuous Deployment – Google Cloud Build
+
+When code is pushed or merged into the `main` branch:
+
+1. Cloud Build trigger starts automatically.
+2. Docker image is built remotely.
+3. Image is pushed to Google Artifact Registry.
+4. Cloud Run is updated with the newly built image.
+
+Docker images are tagged using the Git commit SHA.
+
+### 3. Deployment Platform – Cloud Run
+
+The Flask application runs as a containerized service on Google Cloud Run.
+
+- Region: `europe-north1`
+- Service: `flask-app`
+- Minimum instances: 0
+- Public HTTP access enabled.
+
+## Monitoring and Logging
+
+Google Cloud Monitoring is configured to observe application performance.
+
+The monitoring dashboard includes:
+
+1. Flask Request Count
+2. Flask Request Latency (P95)
+3. Flask Server Errors (5xx)
+4. Flask Container Instances
+
+An alert policy is configured to detect HTTP 5xx server errors.
+
+Cloud Logging is used to inspect application request and container logs.
+
+## Project Structure
+
+```text
+devops-gcp-project/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── app/
+│   └── app.py
+│
+├── tests/
+│   └── test_app.py
+│
+├── Dockerfile
+├── cloudbuild.yaml
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Run Locally
+
+### Prerequisites
+
+- Python 3.11
+- Git
+- Git Bash or a terminal
+
+### Clone the repository
+
+```bash
+git clone https://github.com/v-suryvan/devops-gcp-project.git
+cd devops-gcp-project
+```
+
+### Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### Activate the environment (Git Bash)
+
+```bash
+source .venv/Scripts/activate
+```
+
+### Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run the application
+
+```bash
+python app/app.py
+```
+
+Open:
+
+```text
+http://127.0.0.1:5000
+```
+
+### Run automated tests
+
+```bash
+python -m pytest -v
+```
+
+## Google Cloud Resources
+
+| Resource | Configuration |
+|---|---|
+| GCP Project ID | `devops-flask-gcp` |
+| Artifact Registry | `devops-docker-repo` |
+| Docker Image | `flask-app` |
+| Region | `europe-north1` |
+| Cloud Run Service | `flask-app` |
+| Cloud Build Trigger | `flask-docker-build` |
+
+## Key DevOps Concepts Demonstrated
+
+- Git branching and pull request workflow.
+- Automated testing and CI pipelines.
+- Docker containerization.
+- Remote container image builds.
+- Artifact Registry image management.
+- Automated Cloud Run deployments.
+- Cloud logging and monitoring.
+- Error alerting and operational visibility.
+- Least-privilege service account permissions.
+
+## Future Improvements
+
+Potential next steps for this project:
+
+- Infrastructure as Code using Terraform.
+- Security and dependency scanning.
+- Container vulnerability scanning.
+- Automated deployment rollback.
+- More advanced monitoring and alerting.
+
+## Author
+
+**GitHub:** [@v-suryvan](https://github.com/v-suryvan)
+
+**Repository:** [devops-gcp-project](https://github.com/v-suryvan/devops-gcp-project)
+
+---
+
+*This project is built as a hands-on demonstration of an end-to-end DevOps workflow using GitHub and Google Cloud Platform.*
