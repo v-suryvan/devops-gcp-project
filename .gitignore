@@ -22,3 +22,11 @@ venv/
 
 # IDE files
 .vscode/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+crash.*.log
