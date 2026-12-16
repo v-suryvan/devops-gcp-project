@@ -15,7 +15,7 @@ steps:
       - 'europe-north1-docker.pkg.dev/$PROJECT_ID/devops-docker-repo/flask-app:$COMMIT_SHA'
 
   # Deploy candidate, health check, and automatic rollback
-  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:stable'
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
     entrypoint: bash
     args:
       - '-c'
