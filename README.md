@@ -236,6 +236,76 @@ Potential next steps for this project:
 - Automated deployment rollback.
 - More advanced monitoring and alerting.
 
+
+---
+
+## Terraform Infrastructure as Code (IaC)
+
+Infrastructure is managed using **Terraform**, following Infrastructure as Code (IaC) best practices.
+
+### Infrastructure Managed
+
+- Google Cloud Artifact Registry repository.
+- Reusable Terraform module for Artifact Registry.
+- Remote Terraform state stored in Google Cloud Storage.
+- GCS object versioning enabled for state recovery.
+- Terraform state is not stored in the Git repository.
+
+### Terraform CI Pipeline
+
+GitHub Actions automatically validates Terraform code on pull requests and pushes to `main`.
+
+Pipeline checks:
+- Terraform formatting using `terraform fmt`.
+- Terraform initialization using `terraform init -backend=false`.
+- Terraform configuration validation using `terraform validate`.
+
+### Terraform CD Pipeline
+
+Terraform deployment is automated using GitHub Actions and Google Cloud Workload Identity Federation (WIF).
+
+Deployment workflow:
+
+1. Code changes are merged into `main`.
+2. GitHub Actions authenticates with Google Cloud using Workload Identity Federation.
+3. Terraform initializes the remote backend.
+4. Terraform generates an execution plan.
+5. The plan is uploaded as a GitHub Actions artifact.
+6. Deployment waits for manual approval through the GitHub `production` environment.
+7. After approval, Terraform applies the saved execution plan.
+
+### Terraform CI/CD Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Pull Request]
+    B --> C[Terraform CI]
+    C --> D[Format Check]
+    D --> E[Terraform Validate]
+    E --> F[Merge to Main]
+    F --> G[Terraform CD]
+    G --> H[Workload Identity Federation]
+    H --> I[Terraform Init]
+    I --> J[Terraform Plan]
+    J --> K[Upload Plan Artifact]
+    K --> L{Production Approval}
+    L -->|Approved| M[Terraform Apply]
+    M --> N[Google Cloud Infrastructure]
+```
+
+### Security and Best Practices
+
+- Keyless authentication using Workload Identity Federation.
+- Dedicated Google Cloud service account for Terraform deployments.
+- IAM permissions assigned according to deployment requirements.
+- Remote state stored in a private GCS bucket.
+- Manual production approval before infrastructure changes.
+- GitHub Actions concurrency control to prevent overlapping Terraform deployments.
+
+### Terraform Technologies
+
+`Terraform` `HCL` `Google Cloud Platform` `GitHub Actions` `Workload Identity Federation` `Google Cloud Storage` `Artifact Registry`
+
 ## Author
 
 **GitHub:** [@v-suryvan](https://github.com/v-suryvan)
