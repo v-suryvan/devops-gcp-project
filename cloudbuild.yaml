@@ -28,8 +28,8 @@ steps:
 
         echo "Capturing current production revision..."
 
-        PREVIOUS_REVISION="$(gcloud run services describe "$SERVICE" \
-          --region "$REGION" \
+        PREVIOUS_REVISION="$$(gcloud run services describe "$$SERVICE" \
+          --region "$$REGION" \
           --format=json | python3 -c '
         import json, sys
         data = json.load(sys.stdin)
@@ -44,13 +44,13 @@ steps:
         print(revision)
         ')"
 
-        echo "Previous revision: $PREVIOUS_REVISION"
+        echo "Previous revision: $$PREVIOUS_REVISION"
 
         echo "Deploying candidate without production traffic..."
 
-        gcloud run deploy "$SERVICE" \
-          --image "$IMAGE" \
-          --region "$REGION" \
+        gcloud run deploy "$$SERVICE" \
+          --image "$$IMAGE" \
+          --region "$$REGION" \
           --platform managed \
           --no-traffic \
           --tag candidate \
@@ -58,8 +58,8 @@ steps:
 
         echo "Getting candidate revision URL..."
 
-        CANDIDATE_DATA="$(gcloud run services describe "$SERVICE" \
-          --region "$REGION" \
+        CANDIDATE_DATA="$$(gcloud run services describe "$$SERVICE" \
+          --region "$$REGION" \
           --format=json | python3 -c '
         import json, sys
         data = json.load(sys.stdin)
@@ -73,14 +73,14 @@ steps:
         print(candidate["revisionName"], candidate["url"])
         ')"
 
-        read -r CANDIDATE_REVISION CANDIDATE_URL <<< "$CANDIDATE_DATA"
+        read -r CANDIDATE_REVISION CANDIDATE_URL <<< "$$CANDIDATE_DATA"
 
-        echo "Candidate revision: $CANDIDATE_REVISION"
-        echo "Candidate URL: $CANDIDATE_URL"
+        echo "Candidate revision: $$CANDIDATE_REVISION"
+        echo "Candidate URL: $$CANDIDATE_URL"
 
         echo "Running candidate health check..."
 
-        if python3 - "$CANDIDATE_URL/health" <<'PY'
+        if python3 - "$$CANDIDATE_URL/health" <<'PY'
         import json
         import sys
         import time
@@ -108,23 +108,23 @@ steps:
         then
           echo "Health check passed. Promoting candidate to production..."
 
-          gcloud run services update-traffic "$SERVICE" \
-            --region "$REGION" \
-            --to-revisions="$CANDIDATE_REVISION=100" \
+          gcloud run services update-traffic "$$SERVICE" \
+            --region "$$REGION" \
+            --to-revisions="$$CANDIDATE_REVISION=100" \
             --quiet
 
-          echo "Deployment successful: $CANDIDATE_REVISION receives 100% traffic"
+          echo "Deployment successful: $$CANDIDATE_REVISION receives 100% traffic"
 
         else
           echo "Health check failed. Restoring previous production revision..."
 
-          if ! gcloud run services update-traffic "$SERVICE" \
-            --region "$REGION" \
-            --to-revisions="$PREVIOUS_REVISION=100" \
+          if ! gcloud run services update-traffic "$$SERVICE" \
+            --region "$$REGION" \
+            --to-revisions="$$PREVIOUS_REVISION=100" \
             --quiet; then
             echo "ERROR: Automatic rollback command failed!"
           else
-            echo "Rollback successful: $PREVIOUS_REVISION receives 100% traffic"
+            echo "Rollback successful: $$PREVIOUS_REVISION receives 100% traffic"
           fi
 
           exit 1
