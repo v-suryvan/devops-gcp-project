@@ -137,19 +137,41 @@ devops-gcp-project/
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
+│       ├── ci.yml                  # Flask application CI pipeline
+│       ├── terraform-ci.yml        # Terraform format and validation
+│       └── terraform-cd.yml        # Terraform deployment with approval
 │
 ├── app/
-│   └── app.py
+│   └── app.py                      # Flask application and API endpoints
 │
 ├── tests/
-│   └── test_app.py
+│   └── test_app.py                 # Automated application tests
 │
-├── Dockerfile
-├── cloudbuild.yaml
-├── requirements.txt
-├── .gitignore
-└── README.md
+├── terraform/
+│   ├── modules/
+│   │   └── artifact-registry/
+│   │       ├── main.tf             # Artifact Registry resource
+│   │       ├── variables.tf        # Module input variables
+│   │       └── outputs.tf          # Module outputs
+│   │
+│   ├── backend.tf                  # GCS remote state configuration
+│   ├── main.tf                     # Terraform root module
+│   ├── variables.tf                # Root input variables
+│   ├── outputs.tf                   # Terraform outputs
+│   ├── versions.tf                  # Provider and version configuration
+│   └── .terraform.lock.hcl         # Provider dependency lock file
+│
+├── screenshots/
+│   ├── github-actions.png           # GitHub Actions CI screenshot
+│   ├── cloud-build.png              # Cloud Build screenshot
+│   ├── cloud-run.png                # Cloud Run deployment screenshot
+│   └── monitoring-dashboard.png     # Cloud Monitoring dashboard
+│
+├── Dockerfile                       # Container image definition
+├── cloudbuild.yaml                  # Build, push and deploy pipeline
+├── requirements.txt                 # Python dependencies
+├── .gitignore                       # Git ignored files
+└── README.md                        # Project documentation
 ```
 
 ## Run Locally
