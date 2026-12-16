@@ -93,7 +93,7 @@ steps:
                 request = urllib.request.Request(url)
                 with urllib.request.urlopen(request, timeout=10) as response:
                     data = json.loads(response.read())
-                    if response.status == 200 and data.get("status") == "healthy" and False:
+                    if response.status == 200 and data.get("status") == "healthy":
                         print("Health check PASSED")
                         sys.exit(0)
                 print(f"Attempt {attempt}: Unexpected health response")
