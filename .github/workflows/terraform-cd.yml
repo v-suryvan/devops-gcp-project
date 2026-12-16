@@ -14,12 +14,16 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: terraform-production
+  cancel-in-progress: false
+
 jobs:
-  terraform-deploy:
-    name: Terraform Plan and Apply
+  terraform-plan:
+    name: Terraform Plan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    
+
     defaults:
       run:
         working-directory: terraform
@@ -42,6 +46,47 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan -out=tfplan
+
+      - name: Upload Terraform Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: terraform/tfplan
+          retention-days: 1
+
+  terraform-apply:
+    name: Terraform Apply
+    needs: terraform-plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/691405646718/locations/global/workloadIdentityPools/github-actions-pool/providers/github-actions-provider
+          service_account: github-terraform-deployer@devops-flask-gcp.iam.gserviceaccount.com
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Initialize
+        run: terraform init
+
+      - name: Download Terraform Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan
+          path: terraform
 
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
