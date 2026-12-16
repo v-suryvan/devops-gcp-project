@@ -27,6 +27,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Install pip-audit
+        run: |
+          pip install pip-audit
+      - name: Scan Python dependencies
+        run: |
+          pip-audit -r requirements.txt
       - name: Run automated tests
         run: |
           python -m pytest -v
