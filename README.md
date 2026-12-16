@@ -101,6 +101,34 @@ The Flask application runs as a containerized service on Google Cloud Run.
 - Minimum instances: 0
 - Public HTTP access enabled.
 
+### Automated Cloud Run Deployment Rollback
+
+The Cloud Build deployment pipeline includes automated health validation and rollback to protect production deployments.
+
+**Deployment workflow:**
+
+1. Build the Docker image using Google Cloud Build.
+2. Push the image to Google Artifact Registry.
+3. Deploy a candidate revision to Cloud Run without assigning production traffic.
+4. Execute an automated health check against the candidate's `/health` endpoint.
+5. If the health check passes, promote the candidate revision to receive 100% of production traffic.
+6. If the health check fails, automatically restore the previous production revision to 100% traffic and fail the Cloud Build execution.
+
+**Rollback validation:**
+
+The rollback mechanism was tested by deliberately forcing the candidate health check to fail.
+
+- Test candidate revision: `flask-app-00018-hal`
+- Health check: Failed after 12 attempts.
+- Previous production revision: `flask-app-00016-nec`
+- Rollback result: Successful.
+- Production traffic restored: 100% to the previous healthy revision.
+
+A subsequent normal deployment succeeded, and the final production revision `flask-app-00019-peq` received 100% traffic.
+
+This demonstrates automated deployment validation, zero-traffic candidate testing, and recovery from an unsuccessful deployment.
+
+
 ## Monitoring and Logging
 
 Google Cloud Monitoring is configured to observe application performance.
@@ -247,15 +275,15 @@ python -m pytest -v
 - Cloud logging and monitoring.
 - Error alerting and operational visibility.
 - Least-privilege service account permissions.
+- Python dependency vulnerability scanning with pip-audit.
+- Filesystem security scanning with Trivy.
+- Automated Cloud Run health checks and deployment rollback.
 
 ## Future Improvements
 
 Potential next steps for this project:
 
 - Infrastructure as Code using Terraform.
-- Security and dependency scanning.
-- Container vulnerability scanning.
-- Automated deployment rollback.
 - More advanced monitoring and alerting.
 
 
